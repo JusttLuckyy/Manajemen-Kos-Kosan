@@ -59,7 +59,7 @@
 ### 🔄 Alur pemakaian
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["🚪 Tambah kamar"] --> B["👤 Masukkan penghuni"]
     B --> C["⚡ Catat meteran"]
     C --> D["🧾 Tagihan dibuat"]
