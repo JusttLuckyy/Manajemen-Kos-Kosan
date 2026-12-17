@@ -20,6 +20,8 @@ class TampilanData extends ConsumerWidget {
     if (data != null) return builder(context, data);
 
     return Layar(
+      // Key berbeda supaya isi yang selesai dimuat ikut muncul bergantian.
+      key: const ValueKey('belum ada data'),
       judul: judul,
       isi: [
         if (keadaan.isLoading)

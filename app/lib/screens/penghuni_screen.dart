@@ -70,6 +70,7 @@ class PenghuniScreen extends ConsumerWidget {
     final menunggak = tagihan.any((t) => !t.lunas);
     final adaBulanIni = tagihan.any((t) => t.periode == bulanIni);
     return Baris(
+      key: ValueKey(p.id),
       depan: kamar == null ? null : GantunganKunci(kamar.nomor),
       judul: p.nama,
       keterangan: nomorHpRapi(p.noHp),

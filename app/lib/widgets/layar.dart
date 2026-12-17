@@ -2,9 +2,10 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../utils/tema.dart';
+import 'gerak.dart';
 
 /// Kerangka semua layar: kepala biru melengkung, isi yang bisa digulir, dan
-/// tombol utama di bawah.
+/// tombol utama di bawah. Isinya muncul bergantian saat layar dibuka.
 class Layar extends StatelessWidget {
   const Layar({
     super.key,
@@ -82,7 +83,10 @@ class Layar extends StatelessWidget {
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: isi,
+                      children: [
+                        for (final (i, widget) in isi.indexed)
+                          Muncul(urutan: i, child: widget),
+                      ],
                     ),
                   ),
                 ),

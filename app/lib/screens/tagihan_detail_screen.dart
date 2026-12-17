@@ -34,6 +34,9 @@ class _TagihanDetailScreenState extends ConsumerState<TagihanDetailScreen> {
   late DateTime _tanggalBayar = _hariIni;
   var _menyimpan = false;
 
+  /// Denda yang muncul setelah tanggal diganti dihitung naik dari nol.
+  var _tanggalDiganti = false;
+
   Future<void> _bayar(Tagihan t) async {
     setState(() => _menyimpan = true);
     await jalankanAksi(
@@ -140,17 +143,24 @@ class _TagihanDetailScreenState extends ConsumerState<TagihanDetailScreen> {
                   '${angka(t.meteranAwal)} ke ${angka(t.meteranAkhir)}, '
                   '${angka(t.pemakaian)} kWh',
             ),
-            if (denda > 0)
-              BarisRincian(
-                'Denda',
-                rupiah(denda),
-                keterangan:
-                    'Terlambat $hari hari dari ${tanggalPanjang(t.jatuhTempo)}',
-                bahaya: true,
-              )
-            else if (!t.lunas)
-              BarisRincian('Jatuh tempo', tanggalPanjang(t.jatuhTempo)),
-            BarisRincian('Total', rupiah(total), total: true),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 250),
+              alignment: Alignment.topCenter,
+              child: denda > 0
+                  ? BarisRincian.uang(
+                      'Denda',
+                      denda,
+                      uangAwal: _tanggalDiganti ? 0 : null,
+                      keterangan:
+                          'Terlambat $hari hari dari '
+                          '${tanggalPanjang(t.jatuhTempo)}',
+                      bahaya: true,
+                    )
+                  : t.lunas
+                  ? const SizedBox(width: double.infinity)
+                  : BarisRincian('Jatuh tempo', tanggalPanjang(t.jatuhTempo)),
+            ),
+            BarisRincian.uang('Total', total, total: true),
           ],
         ),
         const SizedBox(height: 18),
@@ -165,7 +175,10 @@ class _TagihanDetailScreenState extends ConsumerState<TagihanDetailScreen> {
               _hariIni,
             ),
             bantuan: 'Denda mengikuti tanggal ini.',
-            saatDipilih: (tanggal) => setState(() => _tanggalBayar = tanggal),
+            saatDipilih: (tanggal) => setState(() {
+              _tanggalBayar = tanggal;
+              _tanggalDiganti = true;
+            }),
           ),
       ],
     );

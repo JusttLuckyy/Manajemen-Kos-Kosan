@@ -135,6 +135,15 @@ ThemeData _tema(WarnaKos warna, ColorScheme skema, Color latar) {
   final dasar = ThemeData(colorScheme: skema, scaffoldBackgroundColor: latar);
   return dasar.copyWith(
     extensions: [warna],
+    // Isi layar baru tetap bergerak selama perpindahan layar. Bawaan Flutter
+    // membekukannya menjadi gambar dulu.
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: PredictiveBackPageTransitionsBuilder(
+          allowSnapshotting: false,
+        ),
+      },
+    ),
     textTheme: _teks(dasar.textTheme, skema),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(

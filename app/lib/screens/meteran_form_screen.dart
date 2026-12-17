@@ -14,6 +14,7 @@ import '../widgets/aksi.dart';
 import '../widgets/angka_meteran.dart';
 import '../widgets/gantungan_kunci.dart';
 import '../widgets/kartu.dart';
+import '../widgets/gerak.dart';
 import '../widgets/kolom_isian.dart';
 import '../widgets/layar.dart';
 import '../widgets/pemilih_bulan.dart';
@@ -92,7 +93,7 @@ class _MeteranFormScreenState extends ConsumerState<MeteranFormScreen> {
   }
 
   Future<void> _simpan() async {
-    if (!_form.currentState!.validate()) return;
+    if (!periksaIsian(_form)) return;
     setState(() => _menyimpan = true);
     final berhasil = await jalankanAksi(
       context,

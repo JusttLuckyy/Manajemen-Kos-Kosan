@@ -2,9 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../utils/tema.dart';
 import 'gantungan_kunci.dart';
+import 'gerak.dart';
+import 'uang_bergerak.dart';
 
 /// Kartu putih bersudut bulat. Jika berisi beberapa baris, antarbaris diberi
-/// garis.
+/// garis. Baris yang punya key muncul bergantian dan bergeser saat urutannya
+/// berubah.
 class Kartu extends StatelessWidget {
   const Kartu({super.key, required this.anak, this.jarak = EdgeInsets.zero});
 
@@ -24,14 +27,30 @@ class Kartu extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (i, widget) in anak.indexed) ...[
-            if (i > 0 && jarak == EdgeInsets.zero) const Divider(),
-            widget,
-          ],
+          for (final (i, widget) in anak.indexed)
+            if (widget.key == null)
+              ..._denganGaris(i, widget)
+            else
+              Bergeser(
+                key: widget.key,
+                baris: i,
+                child: Muncul(
+                  urutan: i,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: _denganGaris(i, widget),
+                  ),
+                ),
+              ),
         ],
       ),
     ),
   );
+
+  List<Widget> _denganGaris(int i, Widget widget) => [
+    if (i > 0 && jarak == EdgeInsets.zero) const Divider(),
+    widget,
+  ];
 }
 
 /// Satu baris di dalam [Kartu].
@@ -101,10 +120,25 @@ class BarisRincian extends StatelessWidget {
     this.keterangan,
     this.bahaya = false,
     this.total = false,
-  });
+  }) : uang = null,
+       uangAwal = null;
+
+  /// Nilainya rupiah yang bergerak saat berubah. [uangAwal] mengikuti
+  /// [UangBergerak.dari].
+  const BarisRincian.uang(
+    this.nama,
+    int this.uang, {
+    super.key,
+    this.uangAwal,
+    this.keterangan,
+    this.bahaya = false,
+    this.total = false,
+  }) : nilai = '';
 
   final String nama;
   final String nilai;
+  final int? uang;
+  final int? uangAwal;
   final String? keterangan;
   final bool bahaya;
   final bool total;
@@ -116,6 +150,7 @@ class BarisRincian extends StatelessWidget {
       fontSize: total ? 18 : null,
       fontWeight: total ? FontWeight.w700 : null,
     );
+    final gayaNilai = gaya.copyWith(fontWeight: FontWeight.w700);
     return Column(
       children: [
         if (total) const Padding(padding: EdgeInsets.all(6), child: Divider()),
@@ -135,7 +170,10 @@ class BarisRincian extends StatelessWidget {
                   ],
                 ),
               ),
-              Text(nilai, style: gaya.copyWith(fontWeight: FontWeight.w700)),
+              if (uang case final uang?)
+                UangBergerak(uang, dari: uangAwal, gaya: gayaNilai)
+              else
+                Text(nilai, style: gayaNilai),
             ],
           ),
         ),
@@ -153,6 +191,7 @@ class KartuKunci extends StatelessWidget {
     required this.keterangan,
     required this.kosong,
     required this.saatDitekan,
+    this.tandaKunci,
   });
 
   final String nomor;
@@ -160,6 +199,9 @@ class KartuKunci extends StatelessWidget {
   final String keterangan;
   final bool kosong;
   final VoidCallback saatDitekan;
+
+  /// Lihat [KunciTerbang.tanda].
+  final String? tandaKunci;
 
   @override
   Widget build(BuildContext context) => Material(
@@ -178,7 +220,10 @@ class KartuKunci extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            GantunganKunci(nomor, kosong: kosong),
+            KunciTerbang(
+              tanda: tandaKunci,
+              kunci: GantunganKunci(nomor, kosong: kosong),
+            ),
             const SizedBox(height: 10),
             Text(
               judul,
@@ -199,26 +244,38 @@ class KartuKunci extends StatelessWidget {
   );
 }
 
-/// Menyusun [KartuKunci] dua kolom dengan tinggi mengikuti isinya.
+/// Menyusun [KartuKunci] dua kolom. Saat daftarnya disaring, kartu yang tersisa
+/// bergeser ke tempat barunya.
 class PapanKunci extends StatelessWidget {
   const PapanKunci({super.key, required this.kartu});
 
   final List<KartuKunci> kartu;
 
   @override
-  Widget build(BuildContext context) => Column(
-    spacing: 12,
-    children: [
-      for (var i = 0; i < kartu.length; i += 2)
-        Row(
-          spacing: 12,
-          children: [
-            Expanded(child: kartu[i]),
-            Expanded(
-              child: i + 1 < kartu.length ? kartu[i + 1] : const SizedBox(),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (_, batas) => Wrap(
+      children: [
+        for (final (i, k) in kartu.indexed)
+          Bergeser(
+            key: ValueKey(k.nomor),
+            kolom: i % 2,
+            baris: i ~/ 2,
+            // Jarak antarkartu ikut dihitung sebagai ukuran kartu.
+            child: AnimatedPadding(
+              duration: Bergeser.lama,
+              curve: Bergeser.lengkung,
+              padding: EdgeInsets.only(
+                left: i.isEven ? 0 : 6,
+                right: i.isEven ? 6 : 0,
+                bottom: 12,
+              ),
+              child: SizedBox(
+                width: batas.maxWidth / 2 - 6,
+                child: Muncul(urutan: i, child: k),
+              ),
             ),
-          ],
-        ),
-    ],
+          ),
+      ],
+    ),
   );
 }

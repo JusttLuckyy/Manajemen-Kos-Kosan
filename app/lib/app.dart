@@ -61,7 +61,10 @@ GoRouter buatRouter() => GoRouter(
     GoRoute(path: '/kamar/tambah', builder: (_, _) => const KamarFormScreen()),
     GoRoute(
       path: '/kamar/:id',
-      builder: (_, s) => KamarDetailScreen(id: _id(s)),
+      builder: (_, s) => KamarDetailScreen(
+        id: _id(s),
+        tandaKunci: s.uri.queryParameters['kunci'],
+      ),
     ),
     GoRoute(
       path: '/kamar/:id/ubah',

@@ -18,9 +18,12 @@ import '../widgets/layar.dart';
 import '../widgets/tampilan_data.dart';
 
 class KamarDetailScreen extends ConsumerWidget {
-  const KamarDetailScreen({super.key, required this.id});
+  const KamarDetailScreen({super.key, required this.id, this.tandaKunci});
 
   final int id;
+
+  /// Tanda kunci di layar asal, supaya kuncinya terbang ke sini.
+  final String? tandaKunci;
 
   static const _judul = 'Detail kamar';
 
@@ -59,7 +62,14 @@ class KamarDetailScreen extends ConsumerWidget {
       kepala: Row(
         spacing: 16,
         children: [
-          GantunganKunci(kamar.nomor, besar: true),
+          KunciTerbang(
+            tanda: tandaKunci,
+            kunci: GantunganKunci(
+              kamar.nomor,
+              kosong: penghuni == null,
+              besar: true,
+            ),
+          ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

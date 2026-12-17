@@ -13,6 +13,7 @@ import '../widgets/gantungan_kunci.dart';
 import '../widgets/kartu.dart';
 import '../widgets/layar.dart';
 import '../widgets/tampilan_data.dart';
+import '../widgets/uang_bergerak.dart';
 
 class BerandaScreen extends ConsumerWidget {
   const BerandaScreen({super.key});
@@ -75,9 +76,10 @@ class BerandaScreen extends ConsumerWidget {
         children: [
           Text('Belum dibayar, termasuk denda', style: gayaKecil),
           FittedBox(
-            child: Text(
-              rupiah(data.totalBelumBayar(hariIni)),
-              style: context.teks.displaySmall!.copyWith(color: Colors.white),
+            child: UangBergerak(
+              data.totalBelumBayar(hariIni),
+              dari: 0,
+              gaya: context.teks.displaySmall!.copyWith(color: Colors.white),
             ),
           ),
           Text(
@@ -95,7 +97,12 @@ class BerandaScreen extends ConsumerWidget {
           Kartu(
             anak: [
               for (final t in belumBayar)
-                BarisTagihan(t, hariIni: hariIni, denganPeriode: true),
+                BarisTagihan(
+                  t,
+                  key: ValueKey(t.id),
+                  hariIni: hariIni,
+                  denganPeriode: true,
+                ),
             ],
           ),
         ],
@@ -111,16 +118,20 @@ class BerandaScreen extends ConsumerWidget {
                   judul: rupiah(k.hargaSewa),
                   keterangan: 'per bulan',
                   kosong: true,
-                  saatDitekan: () => context.push('/kamar/${k.id}'),
+                  tandaKunci: 'beranda-${k.id}',
+                  saatDitekan: () =>
+                      context.push('/kamar/${k.id}?kunci=beranda-${k.id}'),
                 ),
             ],
           ),
         if (belumDicatat.isNotEmpty) ...[
-          const JudulBagian('Meteran belum dicatat'),
+          // Papan kunci sudah menyisakan jarak di bawahnya.
+          JudulBagian('Meteran belum dicatat', atas: kosong.isEmpty ? 22 : 10),
           Kartu(
             anak: [
               for (final k in belumDicatat)
                 Baris(
+                  key: ValueKey(k.id),
                   depan: GantunganKunci(k.nomor),
                   judul: data.penghuniDi(k.id)!.nama,
                   keterangan: namaPeriode(bulanIni),

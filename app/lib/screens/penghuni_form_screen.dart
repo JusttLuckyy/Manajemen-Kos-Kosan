@@ -8,6 +8,7 @@ import '../providers/kos_provider.dart';
 import '../services/aturan_kos.dart';
 import '../services/validasi.dart';
 import '../widgets/aksi.dart';
+import '../widgets/gerak.dart';
 import '../widgets/kolom_isian.dart';
 import '../widgets/layar.dart';
 import '../widgets/tampilan_data.dart';
@@ -75,7 +76,7 @@ class _PenghuniFormScreenState extends ConsumerState<PenghuniFormScreen> {
   }
 
   Future<void> _simpan() async {
-    if (!_form.currentState!.validate()) return;
+    if (!periksaIsian(_form)) return;
     setState(() => _menyimpan = true);
     final berhasil = await jalankanAksi(
       context,

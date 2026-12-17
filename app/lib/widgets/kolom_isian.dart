@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../utils/format.dart';
+import 'gerak.dart';
 
 /// Label di atas, isian di bawahnya. Label juga dibacakan pembaca layar.
 class KolomBerlabel extends StatelessWidget {
@@ -23,7 +24,10 @@ class KolomBerlabel extends StatelessWidget {
             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
           ),
         ),
-        Semantics(label: label, child: child),
+        Semantics(
+          label: label,
+          child: Bergoyang(child: child),
+        ),
       ],
     ),
   );

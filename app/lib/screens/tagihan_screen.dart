@@ -80,7 +80,11 @@ class _TagihanScreenState extends ConsumerState<TagihanScreen> {
           Kartu(
             anak: [
               for (final t in tampil)
-                BarisTagihan(t, hariIni: ref.watch(hariIniProvider)()),
+                BarisTagihan(
+                  t,
+                  key: ValueKey(t.id),
+                  hariIni: ref.watch(hariIniProvider)(),
+                ),
             ],
           ),
       ],

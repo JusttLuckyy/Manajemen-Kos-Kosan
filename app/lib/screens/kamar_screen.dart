@@ -72,7 +72,9 @@ class _KamarScreenState extends State<KamarScreen> {
                     judul: data.penghuniDi(k.id)?.nama ?? 'Kosong',
                     keterangan: '${rupiah(k.hargaSewa)} per bulan',
                     kosong: !data.terisi(k),
-                    saatDitekan: () => context.push('/kamar/${k.id}'),
+                    tandaKunci: 'kamar-${k.id}',
+                    saatDitekan: () =>
+                        context.push('/kamar/${k.id}?kunci=kamar-${k.id}'),
                   ),
               ],
             ),
