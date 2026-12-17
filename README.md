@@ -63,8 +63,8 @@ flowchart TD
     A["🚪 Tambah kamar"] --> B["👤 Masukkan penghuni"]
     B --> C["⚡ Catat meteran"]
     C --> D["🧾 Tagihan dibuat"]
-    D --> E["💬 Kirim ke WhatsApp"]
     D --> F["💰 Catat pembayaran"]
+    D --> E["💬 Kirim ke WhatsApp"]
     F --> G["✅ Lunas"]
 ```
 
