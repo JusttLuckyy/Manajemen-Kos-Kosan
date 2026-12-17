@@ -1,61 +1,133 @@
-# Manajemen Kos-kosan
+<div align="center">
 
-UAS Pemrograman Mobile, kelas SI PAGI2 (Kelas B)
+<img src="app/assets/icon.png" width="110" alt="Ikon aplikasi Manajemen Kos">
+
+# 🔑 Manajemen Kos-kosan
+
+**Catat kamar, penghuni, listrik, dan tagihan kos langsung dari HP. Tanpa internet! 📴**
+
+![Flutter](https://img.shields.io/badge/Flutter-3.50-008DFF?logo=flutter&logoColor=white)
+![Dart](https://img.shields.io/badge/Dart-3.14-0A2A52?logo=dart&logoColor=white)
+![Riverpod](https://img.shields.io/badge/State-Riverpod-008DFF)
+![SQLite](https://img.shields.io/badge/Database-SQLite-0A2A52?logo=sqlite&logoColor=white)
+![Android](https://img.shields.io/badge/Android-7.0+-FFC42E?logo=android&logoColor=black)
+![Unit test](https://img.shields.io/badge/unit_test-34_lolos-2E9E5B)
+
+[📸 Screenshot](#-screenshot) • [✨ Fitur](#-fitur) • [📏 Aturan](#-aturan-kos) • [🚀 Jalankan](#-cara-menjalankan) • [🧪 Tes](#-tes) • [📂 Struktur](#-struktur-kode)
+
+</div>
+
+---
+
+## 🎓 Identitas
 
 | | |
 |---|---|
-| Nama | Gde Aryaputra Udayana |
-| NIM | 2401010052 |
-| Judul aplikasi | Manajemen Kos-kosan |
+| 👤 **Nama** | Gde Aryaputra Udayana |
+| 🆔 **NIM** | 2401010052 |
+| 🏫 **Kelas** | SI PAGI2 (Kelas B) |
+| 📚 **Mata kuliah** | Pemrograman Mobile (UAS) |
+| 📱 **Judul aplikasi** | Manajemen Kos-kosan |
 
-Aplikasi Android untuk pemilik kos: mencatat kamar, penghuni, meteran listrik, tagihan bulanan, dan pembayaran. Data disimpan di HP, jadi bisa dipakai tanpa internet.
+## 📸 Screenshot
 
-## Screenshot
+| 🏠 Beranda | 🚪 Kamar | 🧾 Tagihan | 💰 Detail tagihan |
+|:---:|:---:|:---:|:---:|
+| ![Beranda](docs/screenshots/beranda.png) | ![Kamar](docs/screenshots/kamar.png) | ![Tagihan](docs/screenshots/tagihan.png) | ![Detail tagihan](docs/screenshots/tagihan-detail.png) |
 
-| Beranda | Kamar | Detail kamar | Catat meteran |
-|---|---|---|---|
-| ![Beranda](docs/screenshots/beranda.png) | ![Kamar](docs/screenshots/kamar.png) | ![Detail kamar](docs/screenshots/kamar-detail.png) | ![Catat meteran](docs/screenshots/meteran-form.png) |
+<details>
+<summary>👀 <b>Klik untuk melihat 4 layar lainnya</b></summary>
+<br>
 
-| Penghuni | Tambah penghuni | Tagihan | Detail tagihan |
-|---|---|---|---|
-| ![Penghuni](docs/screenshots/penghuni.png) | ![Tambah penghuni](docs/screenshots/penghuni-form.png) | ![Tagihan](docs/screenshots/tagihan.png) | ![Detail tagihan](docs/screenshots/tagihan-detail.png) |
+| 🔎 Detail kamar | ⚡ Catat meteran | 👥 Penghuni | 🚫 Kamar terisi ditolak |
+|:---:|:---:|:---:|:---:|
+| ![Detail kamar](docs/screenshots/kamar-detail.png) | ![Catat meteran](docs/screenshots/meteran-form.png) | ![Penghuni](docs/screenshots/penghuni.png) | ![Tambah penghuni](docs/screenshots/penghuni-form.png) |
 
-## Fitur
+</details>
 
-- Data kamar: nomor, harga sewa per bulan, status terisi atau kosong
-- Data penghuni dan kamar yang ditempati
-- Catat meteran listrik bulanan tiap kamar
-- Tagihan bulanan (sewa + listrik) dan pencatatan pembayaran
-- Daftar penghuni yang belum bayar dan daftar kamar kosong
-- Bonus: kirim tagihan ke WhatsApp
+## ✨ Fitur
 
-## Aturan
+- 🚪 **Kamar**: nomor, harga sewa per bulan, status terisi atau kosong
+- 👥 **Penghuni**: data penghuni dan kamar yang ditempati
+- ⚡ **Meteran listrik**: dicatat tiap bulan untuk setiap kamar
+- 🧾 **Tagihan otomatis**: sewa + listrik, dibuat saat meteran disimpan
+- 💰 **Pembayaran**: denda dihitung dari tanggal bayar
+- 🔔 **Beranda**: daftar penghuni yang belum bayar dan daftar kamar kosong
+- 💬 **Bonus**: kirim tagihan ke WhatsApp
+- 🌙 **Mode gelap**: mengikuti pengaturan HP
+
+### 🔄 Alur pemakaian
+
+```mermaid
+flowchart LR
+    A["🚪 Tambah kamar"] --> B["👤 Masukkan penghuni"]
+    B --> C["⚡ Catat meteran"]
+    C --> D["🧾 Tagihan dibuat"]
+    D --> E["💬 Kirim ke WhatsApp"]
+    D --> F["💰 Catat pembayaran"]
+    F --> G["✅ Lunas"]
+```
+
+## 📏 Aturan kos
 
 | Aturan | Nilai |
 |---|---|
-| Biaya listrik | (meteran akhir - meteran awal) x Rp1.500 |
-| Meteran akhir | tidak boleh lebih kecil dari meteran awal |
-| Jatuh tempo | tanggal 10 |
-| Denda | Rp10.000 per hari terlambat, paling banyak Rp100.000 |
-| Kamar terisi | tidak bisa diberikan ke penghuni lain |
+| ⚡ Biaya listrik | (meteran akhir - meteran awal) x **Rp1.500** |
+| 🔢 Meteran akhir | tidak boleh lebih kecil dari meteran awal |
+| 📅 Jatuh tempo | setiap tanggal **10** |
+| ⏰ Denda | **Rp10.000** per hari terlambat, paling banyak **Rp100.000** |
+| 🔒 Kamar terisi | tidak bisa diberikan ke penghuni lain |
 
-Penghuni yang baru masuk setelah tanggal 10 mendapat jatuh tempo tanggal 10 bulan berikutnya.
+<details>
+<summary>🧮 <b>Klik untuk melihat contoh hitungan</b></summary>
+<br>
 
-Semua angka di atas ada di [`aturan_kos.dart`](app/lib/services/aturan_kos.dart).
+Sewa Rp1.000.000, meteran 1.200 ke 1.320:
 
-## Cara menjalankan
+| Kejadian | Hasil |
+|---|---|
+| ⚡ Listrik | 120 kWh x Rp1.500 = **Rp180.000** |
+| 🧾 Tagihan | Rp1.000.000 + Rp180.000 = **Rp1.180.000** |
+| 📅 Dibayar tanggal 13 | terlambat 3 hari, denda **Rp30.000** |
+| 📅 Dibayar tanggal 25 | terlambat 15 hari, denda **Rp100.000** (batas maksimal) |
+| ❌ Meteran 1.200 ke 1.150 | **ditolak** |
 
-Butuh Flutter stable dengan Dart 3.14.3 atau lebih baru (dibuat dengan Flutter 3.50.3), dan HP atau emulator Android 7.0 ke atas.
+</details>
+
+> [!NOTE]
+> Penghuni yang baru masuk setelah tanggal 10 mendapat jatuh tempo tanggal 10 bulan berikutnya, supaya tidak langsung kena denda.
+
+> [!TIP]
+> Semua angka aturan ada di satu tempat: [`aturan_kos.dart`](app/lib/services/aturan_kos.dart). Mau ganti tarif? Cukup ubah di sana. 😉
+
+## 🚀 Cara menjalankan
+
+**Yang dibutuhkan:** Flutter stable dengan Dart 3.14.3 atau lebih baru, dan HP atau emulator Android 7.0 ke atas.
 
 ```bash
-cd app
+git clone https://github.com/JusttLuckyy/Manajemen-Kos-Kosan.git
+cd Manajemen-Kos-Kosan/app
 flutter pub get
 flutter run
 ```
 
-Saat aplikasi masih kosong, tekan **Isi dengan data contoh** di Beranda untuk mencoba semua fitur.
+> [!TIP]
+> Aplikasi masih kosong? Tekan **Isi dengan data contoh** di Beranda untuk langsung mencoba semua fitur. 🎉
 
-## Tes
+<details>
+<summary>📦 <b>Membuat APK release</b></summary>
+<br>
+
+```bash
+cd app
+flutter build apk --release
+```
+
+Hasilnya ada di `app/build/app/outputs/flutter-apk/app-release.apk`.
+
+</details>
+
+## 🧪 Tes
 
 ```bash
 cd app
@@ -63,26 +135,46 @@ flutter analyze
 flutter test
 ```
 
-Khusus aturan kos: `flutter test test/aturan_kos_test.dart`. Alur lengkap di emulator dites dengan Maestro, berkasnya ada di `.maestro/flows/`.
+| Yang dites | Berkas |
+|---|---|
+| 📏 Aturan kos, termasuk contoh dari soal | [`aturan_kos_test.dart`](app/test/aturan_kos_test.dart) |
+| ✍ Validasi form | [`validasi_test.dart`](app/test/validasi_test.dart) |
+| 💾 Penyimpanan ke SQLite | [`kos_repository_test.dart`](app/test/kos_repository_test.dart) |
+| 📱 Tampilan kosong, memuat, dan error | [`tampilan_test.dart`](app/test/tampilan_test.dart) |
+| 🤖 Alur lengkap di emulator (Maestro) | [`.maestro/flows`](.maestro/flows) |
 
-## APK release
+## 📂 Struktur kode
 
-```bash
-cd app
-flutter build apk --release
+```text
+app/lib/
+├── 📦 models/      Kamar, Penghuni, Meteran, Tagihan (fromMap dan toMap)
+├── 🧠 services/    Aturan kos, validasi form, database SQLite
+├── 🔄 providers/   State aplikasi dengan Riverpod
+├── 📱 screens/     Layar aplikasi
+├── 🧩 widgets/     Komponen yang dipakai bersama
+└── 🎨 utils/       Tema, format rupiah dan tanggal
 ```
 
-Hasilnya di `app/build/app/outputs/flutter-apk/app-release.apk`.
+<details>
+<summary>🧰 <b>Paket yang dipakai</b></summary>
+<br>
 
-## Struktur kode
-
-| Folder di `app/lib/` | Isi |
+| Paket | Kegunaan |
 |---|---|
-| `models/` | Kamar, Penghuni, Meteran, Tagihan (dengan `fromMap` dan `toMap`) |
-| `services/` | Aturan kos, validasi form, database SQLite |
-| `providers/` | State aplikasi dengan Riverpod |
-| `screens/` | Layar aplikasi |
-| `widgets/` | Komponen yang dipakai bersama |
-| `utils/` | Tema, format rupiah dan tanggal |
+| `flutter_riverpod` | State management |
+| `go_router` | Navigasi antar layar |
+| `sqflite` | Database lokal |
+| `intl` | Format rupiah dan tanggal |
+| `url_launcher` | Membuka WhatsApp |
 
-Paket utama: `flutter_riverpod`, `go_router`, `sqflite`, `intl`, `url_launcher`.
+</details>
+
+---
+
+<div align="center">
+
+Dibuat dengan 💙 dan Flutter untuk UAS Pemrograman Mobile
+
+[⬆ Kembali ke atas](#-manajemen-kos-kosan)
+
+</div>
