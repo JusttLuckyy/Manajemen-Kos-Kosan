@@ -1,0 +1,57 @@
+[
+  {
+    "id": "splash",
+    "title": "Splash screen",
+    "order": 1
+  },
+  {
+    "id": "beranda",
+    "title": "Beranda",
+    "order": 2
+  },
+  {
+    "id": "kamar",
+    "title": "Daftar kamar",
+    "order": 3
+  },
+  {
+    "id": "kamar-detail",
+    "title": "Detail kamar",
+    "order": 4
+  },
+  {
+    "id": "kamar-form",
+    "title": "Form kamar",
+    "order": 5
+  },
+  {
+    "id": "meteran-form",
+    "title": "Catat meteran",
+    "order": 6
+  },
+  {
+    "id": "penghuni",
+    "title": "Daftar penghuni",
+    "order": 7
+  },
+  {
+    "id": "penghuni-detail",
+    "title": "Detail penghuni",
+    "order": 8
+  },
+  {
+    "id": "penghuni-form",
+    "title": "Form penghuni",
+    "order": 9
+  },
+  {
+    "id": "tagihan",
+    "title": "Daftar tagihan",
+    "order": 10
+  },
+  {
+    "id": "tagihan-detail",
+    "title": "Detail tagihan",
+    "order": 11
+  }
+]

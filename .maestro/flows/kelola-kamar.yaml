@@ -1,0 +1,44 @@
+# Tambah kamar, ubah harga, hapus kamar kosong. Kamar terisi tidak bisa dihapus.
+appId: com.uas.manajemen_kos
+---
+- runFlow: ../umum/data-contoh.yaml
+- tapOn: "Kamar\nTab 2 dari 4"
+- tapOn: "Tambah kamar"
+- tapOn: "Simpan kamar"
+- assertVisible: "Nomor kamar wajib diisi."
+- tapOn: "Nomor kamar.*"
+- inputText: "C1"
+- hideKeyboard
+- tapOn: "Harga sewa per bulan.*"
+- inputText: "800000"
+- hideKeyboard
+- tapOn: "Simpan kamar"
+- extendedWaitUntil:
+    visible: "C1.*Kosong.*Rp800.000.*"
+    timeout: 10000
+- takeScreenshot: kelola-kamar-tambah
+- tapOn: "C1.*Kosong.*"
+- tapOn: "Ubah kamar"
+- tapOn: "Harga sewa per bulan.*"
+- eraseText: 12
+- inputText: "850000"
+- hideKeyboard
+- tapOn: "Simpan kamar"
+- extendedWaitUntil:
+    visible: ".*Rp850.000.*"
+    timeout: 10000
+- takeScreenshot: kelola-kamar-ubah
+- tapOn: "Hapus kamar"
+- assertVisible: ".*Hapus kamar C1.*"
+- tapOn: "Hapus"
+- extendedWaitUntil:
+    notVisible: "C1.*Kosong.*"
+    timeout: 10000
+- assertVisible: "Semua 6"
+- tapOn: "A1.*Made Wirawan.*"
+- tapOn: "Hapus kamar"
+- tapOn: "Hapus"
+- assertVisible: ".*Made Wirawan.*"
+- back
+- assertVisible: "A1.*Made Wirawan.*"
+- takeScreenshot: kelola-kamar

@@ -1,0 +1,22 @@
+/* Gaya: Papan Kunci. Biru #008DFF + biru tua + kuning.
+   Teks putih di atas #008DFF hanya untuk ukuran besar (19px tebal ke atas); teks kecil memakai biru tua. */
+:root{
+  --primary:#008DFF; --on-primary:#FFFFFF; --primary-soft:#D6ECFF; --link:#0062B8;
+  --header:#008DFF; --on-header:#FFFFFF; --header-muted:#04203F;
+  --tag:#0A2A52; --on-tag:#FFFFFF;
+  --key:#FFC72E; --on-key:#332400; --key-soft:#FFF1C7; --key-muted:#6B5210;
+  --bg:#F3F9FF; --surface:#FFFFFF; --line:#D9E6F2; --outline:#7F93A8;
+  --text:#0A1F38; --muted:#50647A;
+  --danger:#C0262D; --danger-soft:#FDE5E5; --ok:#12694A; --ok-soft:#D9F3E6;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px;
+  --r-tag:8px; --r-card:16px; --r-btn:14px; --r-header:28px;
+  --t-hero:42px; --t-title:22px; --t-btn:19px; --t-head:17px; --t-body:15px; --t-small:13px;
+}
+:root.dark{
+  --primary-soft:#12395F; --link:#7CC3FF;
+  --header:#0062B8; --header-muted:#DCEEFF; --tag:#1C5C9C;
+  --key-soft:#453610; --key-muted:#EBD28A;
+  --bg:#081524; --surface:#10233A; --line:#213A56; --outline:#6E87A1;
+  --text:#E6F0FA; --muted:#A3B7CB;
+  --danger:#FFB3B0; --danger-soft:#4D1B1E; --ok:#86DBB6; --ok-soft:#153F2E;
+}

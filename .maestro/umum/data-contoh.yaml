@@ -1,0 +1,15 @@
+# Membuka aplikasi dari kosong lalu mengisinya dengan data contoh.
+appId: com.uas.manajemen_kos
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Belum ada kamar"
+    timeout: 30000
+- tapOn: "Isi dengan data contoh"
+- extendedWaitUntil:
+    visible: "Belum dibayar, termasuk denda"
+    timeout: 15000
+- extendedWaitUntil:
+    notVisible: "Data contoh sudah diisi."
+    timeout: 10000

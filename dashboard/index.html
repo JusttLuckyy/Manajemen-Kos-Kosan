@@ -1,0 +1,59 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Builder</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a1018;color:#d7e3ee;font:14px/1.5 "Segoe UI",sans-serif}
+header,main{max-width:1320px;margin:auto;padding:18px 24px}header{display:flex;gap:20px;align-items:baseline;flex-wrap:wrap}h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 12px;color:#62c8ff}
+.dim{color:#8499ac}.panel{background:#101a26;border:1px solid #1e3043;border-radius:10px;padding:16px;margin-bottom:16px}
+#stages{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:16px}.st{background:#101a26;border-radius:8px;padding:12px;border-top:4px solid #44566a}
+.running{border-color:#31b6ff!important;animation:p 1.4s infinite alternate}.waiting_approval{border-color:#ffc83d!important}.done,.pass,.fixed{border-color:#3ddc97!important}.failed,.fail{border-color:#ff5d5d!important}@keyframes p{to{background:#15304a}}
+@media(prefers-reduced-motion:reduce){.running{animation:none}}
+.bar{height:4px;background:#1e3043;border-radius:2px;margin-top:8px}.bar i{display:block;height:100%;background:#31b6ff;border-radius:2px}
+#wait{display:none;background:#ffc83d;color:#2a1d00;font-weight:600;padding:12px 16px;border-radius:8px;margin-bottom:16px}#now{font-size:22px}
+nav{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}button,select{background:#16263a;color:inherit;border:1px solid #274260;border-radius:6px;padding:7px 14px;font:inherit;cursor:pointer}button.on{background:#31b6ff;color:#04121d}
+.screens{display:flex;flex-wrap:wrap;gap:20px}.fr{width:234px;cursor:zoom-in}.fr div{width:234px;height:506px;overflow:hidden;border-radius:14px;border:1px solid #274260}.fr iframe{width:390px;height:844px;border:0;transform:scale(.6);transform-origin:0 0;pointer-events:none}
+.pair img{width:200px;border-radius:10px;border:1px solid #274260}pre{background:#060b11;padding:12px;max-height:360px;overflow:auto;white-space:pre-wrap;font:12px Consolas,monospace;margin:10px 0 0}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px 10px;border-bottom:1px solid #1e3043}a{color:#62c8ff}.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}.scroll{max-height:340px;overflow:auto}.error{color:#ff8080}.warn{color:#ffc83d}
+dialog{background:#0a1018;border:1px solid #274260;border-radius:12px;padding:12px}dialog iframe{width:390px;height:844px;border:0}#live img{height:420px;border-radius:18px;border:6px solid #22384e}
+@media(max-width:800px){#stages{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}}
+</style>
+<header><h1 id="name">Builder</h1><span class="dim" id="meta"></span><span id="conn" class="dim"></span></header>
+<main><div id="stages"></div><div id="wait">Menunggu persetujuan kamu di chat</div><div class="panel" id="now"></div>
+<div class="panel"><nav id="tabs"></nav><div id="tab"></div></div>
+<div class="panel" id="live" hidden><h2>Live view</h2><div class="screens" id="liveimg"></div></div>
+<div class="panel"><h2>Log terminal</h2><select id="logsel" aria-label="Pilih log"></select><pre id="log"></pre></div>
+<div class="cols"><div class="panel"><h2>Hasil tes</h2><div id="tests"></div></div><div class="panel"><h2>Issue</h2><div id="issues"></div></div>
+<div class="panel"><h2>Commit</h2><div id="git" class="scroll"></div></div><div class="panel"><h2>Hasil akhir</h2><div id="outs"></div></div></div>
+<div class="panel"><h2>Timeline</h2><div id="events" class="scroll"></div></div></main><dialog id="dlg"><iframe title="Layar"></iframe></dialog>
+<script>
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S=null,tab='Desain',screens=[],chosen='';const file=p=>'/files/'+p+'?v='+Date.now();
+const hm=t=>t?new Date(t).toLocaleTimeString('id-ID'):'';
+const dur=s=>{if(!s.startedAt)return'';const m=Math.round((new Date(s.endedAt||Date.now())-new Date(s.startedAt))/6e4);return m+' mnt'};
+const link=u=>/^https?:/.test(u)?u:'/files/'+u;
+function md(t){let out='',list=0,code=0,tbl=0;const inl=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+for(const l of t.split(/\r?\n/)){if(l.startsWith('```')){out+=code?'</pre>':'<pre>';code^=1;continue}if(code){out+=esc(l)+'\n';continue}
+const li=l.match(/^\s*(?:[-*]|\d+\.)\s+(.*)/),tr=l.startsWith('|');if(!li&&list){out+='</ul>';list=0}if(!tr&&tbl){out+='</table>';tbl=0}
+if(li){if(!list){out+='<ul>';list=1}out+='<li>'+inl(li[1])+'</li>'}else if(tr){if(/^[|\s:-]+$/.test(l))continue;if(!tbl){out+='<table>';tbl=1}out+='<tr>'+l.split('|').slice(1,-1).map(c=>'<td>'+inl(c)+'</td>').join('')+'</tr>'}
+else{const h=l.match(/^(#+)\s+(.*)/);out+=h?`<h${h[1].length}>${inl(h[2])}</h${h[1].length}>`:l?'<p>'+inl(l)+'</p>':''}}return out+(list?'</ul>':'')+(tbl?'</table>':'')}
+async function drawTab(){$('tabs').innerHTML=['Desain','Desain vs Hasil','PRD'].map(t=>`<button class="${t===tab?'on':''}" data-t="${t}">${t}</button>`).join('');
+if(tab==='PRD'){const r=await fetch(file('docs/PRD.md'));$('tab').innerHTML=r.ok?md(await r.text()):'PRD belum ditulis.';return}
+try{screens=(await(await fetch(file('design/index.json'))).json()).sort((a,b)=>a.order-b.order)}catch{screens=[]}
+if(!screens.length){$('tab').textContent='Desain belum ada.';return}
+$('tab').innerHTML='<div class="screens">'+screens.map(s=>tab==='Desain'?`<div class="fr" data-s="${s.id}"><b>${s.order}. ${esc(s.title)}</b><div><iframe loading="lazy" title="${esc(s.title)}" src="${file('design/screens/'+s.id+'.html')}"></iframe></div></div>`
+:`<div class="pair"><b>${esc(s.title)}</b><br><img alt="Desain" src="${file('design/png/'+s.id+'.png')}"> ${(S?.app.platforms||[]).map(p=>`<img alt="Hasil ${p}" onerror="this.remove()" src="${file('.builder/artifacts/build/'+p+'/'+s.id+'.png')}">`).join(' ')}</div>`).join('')+'</div>'}
+async function drawLog(){const list=await(await fetch('/api/log')).json(),p=chosen||S?.current?.log||list.at(-1);$('logsel').innerHTML='<option value="">Otomatis</option>'+list.map(l=>`<option ${l===chosen?'selected':''}>${esc(l)}</option>`).join('');
+$('log').textContent=p?await(await fetch('/api/log?path='+encodeURIComponent(p))).text():'Belum ada log.';$('log').scrollTop=1e9}
+async function draw(){const d=await(await fetch('/api/status')).json();S=d.status;if(!S)return;$('name').textContent=S.app.name;$('meta').textContent=S.app.platforms.join(' + ')+' | '+S.app.prompt+' | diperbarui '+hm(S.updatedAt);
+$('stages').innerHTML=S.stages.map(s=>`<div class="st ${s.status}"><b>${esc(s.title)}</b><br><span class="dim">${s.status.replace('_',' ')} ${dur(s)}</span><div class="bar"><i style="width:${s.progress}%"></i></div></div>`).join('');
+$('wait').style.display=S.stages.some(s=>s.status==='waiting_approval')?'block':'none';$('now').textContent=S.current?.message||'Belum ada aktivitas';
+$('tests').innerHTML=S.tests.length?'<table>'+S.tests.map(t=>`<tr><td>${esc(t.flow)}</td><td>${t.platform}</td><td class="${t.status==='fail'?'error':''}">${t.status}</td><td>${t.screenshot?`<a href="${link(t.screenshot)}">gambar</a>`:''} ${t.log?`<a href="${link(t.log)}">log</a>`:''}</td></tr>`).join('')+'</table>':'Belum ada tes.';
+$('issues').innerHTML=S.issues.map(i=>`<p><b>${i.id}</b> ${esc(i.title)} (${i.status})${i.attempts.map(a=>`<br><span class="dim">#${a.n} ${a.result}: ${esc(a.summary)}</span>`).join('')}</p>`).join('')||'Tidak ada issue.';
+$('outs').innerHTML=S.outputs.map(o=>`<p><a href="${link(o.url)}">${esc(o.title)}</a> <span class="dim">${o.type}</span></p>`).join('')||'Belum ada.';
+$('events').innerHTML=d.events.reverse().map(e=>`<div class="${e.level}"><span class="dim">${hm(e.t)} ${e.stage}</span> ${esc(e.msg)}</div>`).join('');
+$('git').innerHTML=(await(await fetch('/api/git')).json()).map(g=>`<div><code>${g.hash}</code> ${esc(g.subject)} <span class="dim">${g.files} file</span></div>`).join('')||'Belum ada commit.'}
+async function live(){for(const p of S?.app.platforms||[]){const im=new Image();im.alt='Live '+p;im.onload=()=>{$('live').hidden=false;$('liveimg').replaceChildren(im)};im.src=file('.builder/artifacts/live/'+p+'.png')}}
+$('tabs').onclick=e=>{if(e.target.dataset.t){tab=e.target.dataset.t;drawTab()}};$('logsel').onchange=e=>{chosen=e.target.value;drawLog()};
+$('tab').onclick=e=>{const f=e.target.closest('[data-s]');if(f){$('dlg').firstChild.src=file('design/screens/'+f.dataset.s+'.html');$('dlg').showModal()}};$('dlg').onclick=()=>$('dlg').close();
+let ok=false;const es=new EventSource('/events');es.onopen=()=>{ok=true;$('conn').textContent='● tersambung'};es.onerror=()=>{ok=false;$('conn').textContent='○ terputus, polling'};
+es.addEventListener('update',e=>{const a=JSON.parse(e.data);if(a.includes('status'))draw();if(a.includes('log'))drawLog();if((a.includes('design')&&tab!=='PRD')||(a.includes('docs')&&tab==='PRD'))drawTab()});
+setInterval(()=>{live();if(!ok){draw();drawLog()}},3000);draw().then(()=>{drawTab();drawLog();live()});
+</script></html>

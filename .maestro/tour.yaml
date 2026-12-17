@@ -1,0 +1,74 @@
+# Mengunjungi semua layar dan mengambil screenshot dengan data contoh.
+appId: com.uas.manajemen_kos
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Belum ada kamar"
+    timeout: 30000
+- takeScreenshot: beranda-kosong
+- tapOn: "Isi dengan data contoh"
+- extendedWaitUntil:
+    visible: "Belum dibayar, termasuk denda"
+    timeout: 15000
+- extendedWaitUntil:
+    notVisible: "Data contoh sudah diisi."
+    timeout: 10000
+- takeScreenshot: beranda
+
+- tapOn: "Kamar\nTab 2 dari 4"
+- assertVisible: "Tambah kamar"
+- takeScreenshot: kamar
+- tapOn: "A1.*Made Wirawan.*"
+- assertVisible: "Riwayat meteran"
+- takeScreenshot: kamar-detail
+- back
+- tapOn: "Tambah kamar"
+- tapOn: "Nomor kamar"
+- inputText: "A1"
+- hideKeyboard
+- tapOn: "Harga sewa per bulan.*"
+- inputText: "1000000"
+- hideKeyboard
+- tapOn: "Simpan kamar"
+- assertVisible: ".*sudah dipakai kamar lain.*"
+- takeScreenshot: kamar-form
+- back
+
+- tapOn: "Penghuni\nTab 3 dari 4"
+- assertVisible: "Sudah keluar"
+- takeScreenshot: penghuni
+- tapOn: "A1.*Made Wirawan.*"
+- assertVisible: "Riwayat tagihan"
+- takeScreenshot: penghuni-detail
+- back
+- tapOn: "Tambah penghuni"
+- tapOn: "Nama"
+- inputText: "Gede Arta"
+- hideKeyboard
+- tapOn: "Nomor HP"
+- inputText: "081234567010"
+- hideKeyboard
+- tapOn: "Kamar.*"
+- tapOn: "A1, terisi"
+- assertVisible: ".*sedang ditempati Made Wirawan.*"
+- takeScreenshot: penghuni-form
+- back
+
+- tapOn: "Tagihan\nTab 4 dari 4"
+- assertVisible: "Belum bayar 2"
+- takeScreenshot: tagihan
+- tapOn: "A1.*Made Wirawan.*"
+- assertVisible: "Kirim ke WhatsApp"
+- takeScreenshot: tagihan-detail
+- back
+
+- tapOn: "Beranda\nTab 1 dari 4"
+- scrollUntilVisible:
+    element: "B3.*Dimas Prakoso.*"
+- tapOn: "B3.*Dimas Prakoso.*"
+- tapOn: "Meteran akhir"
+- inputText: "725"
+- hideKeyboard
+- assertVisible: "Simpan dan buat tagihan"
+- takeScreenshot: meteran-form

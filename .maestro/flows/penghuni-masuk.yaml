@@ -1,0 +1,40 @@
+# Kamar terisi ditolak, kamar kosong diterima, lalu penghuni keluar lagi.
+appId: com.uas.manajemen_kos
+---
+- runFlow: ../umum/data-contoh.yaml
+- tapOn: "Penghuni\nTab 3 dari 4"
+- tapOn: "Tambah penghuni"
+- tapOn: "Nama"
+- inputText: "Gede Arta"
+- hideKeyboard
+- tapOn: "Nomor HP"
+- inputText: "081234567010"
+- hideKeyboard
+- tapOn: "Kamar.*"
+- tapOn: "A1, terisi"
+- tapOn: "Simpan penghuni"
+- assertVisible: ".*sedang ditempati Made Wirawan.*"
+- takeScreenshot: penghuni-masuk-ditolak
+- tapOn: ".*A1, terisi.*"
+- tapOn: "A3, kosong"
+- tapOn: "Simpan penghuni"
+- extendedWaitUntil:
+    visible: "A3.*Gede Arta.*"
+    timeout: 10000
+- takeScreenshot: penghuni-masuk
+- tapOn: "Kamar\nTab 2 dari 4"
+- assertVisible: "Kosong 1"
+- assertVisible: "A3.*Gede Arta.*"
+- extendedWaitUntil:
+    notVisible: "Penghuni disimpan."
+    timeout: 10000
+- tapOn: "Penghuni\nTab 3 dari 4"
+- tapOn: "A3.*Gede Arta.*"
+- tapOn: "Keluar dari kos"
+- tapOn: "Keluar"
+- extendedWaitUntil:
+    visible: "Sudah keluar dari kos.*"
+    timeout: 10000
+- back
+- tapOn: "Kamar\nTab 2 dari 4"
+- assertVisible: "Kosong 2"

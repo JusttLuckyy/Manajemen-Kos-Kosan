@@ -1,0 +1,34 @@
+# Dibayar tanggal 13: denda 30.000. Data tetap ada setelah aplikasi dibuka ulang.
+# Butuh tanggal perangkat 13 atau lebih.
+appId: com.uas.manajemen_kos
+---
+- runFlow: ../umum/data-contoh.yaml
+- tapOn: "Tagihan\nTab 4 dari 4"
+- tapOn: "A1.*Made Wirawan.*"
+- tapOn: "Tanggal bayar.*"
+- tapOn: "13,.*"
+- tapOn: "(?i)oke?"
+- assertVisible: ".*Rp30.000.*"
+- assertVisible: "Catat pembayaran Rp1.210.000"
+- takeScreenshot: bayar-tagihan-denda
+- tapOn: "Catat pembayaran Rp1.210.000"
+- extendedWaitUntil:
+    visible: "Dibayar 13 .*"
+    timeout: 10000
+- takeScreenshot: bayar-tagihan
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Belum dibayar, termasuk denda"
+    timeout: 30000
+- tapOn: "Tagihan\nTab 4 dari 4"
+- assertVisible: "Belum bayar 1"
+- assertVisible: "A1.*Rp1.210.000.*Lunas.*"
+- tapOn: "A1.*Made Wirawan.*"
+- tapOn: "Batalkan pembayaran"
+- tapOn:
+    text: "Batalkan pembayaran"
+    index: 0
+- extendedWaitUntil:
+    visible: "Catat pembayaran.*"
+    timeout: 10000

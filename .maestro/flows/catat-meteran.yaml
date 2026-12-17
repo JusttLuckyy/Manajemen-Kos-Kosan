@@ -1,0 +1,65 @@
+# Contoh dari soal: sewa 1.000.000, meteran 1200 ke 1320, tagihan 1.180.000.
+# Meteran 1150 ditolak. Dimulai dari aplikasi kosong.
+appId: com.uas.manajemen_kos
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Belum ada kamar"
+    timeout: 30000
+- tapOn: "Tambah kamar"
+- tapOn: "Nomor kamar"
+- inputText: "A1"
+- hideKeyboard
+- tapOn: "Harga sewa per bulan.*"
+- inputText: "1000000"
+- hideKeyboard
+- tapOn: "Simpan kamar"
+- extendedWaitUntil:
+    notVisible: "Kamar disimpan."
+    timeout: 10000
+- tapOn: "Kamar\nTab 2 dari 4"
+- tapOn: "A1.*Kosong.*"
+- tapOn: "Kamar kosong.*"
+- tapOn: "Nama"
+- inputText: "Gede Arta"
+- hideKeyboard
+- tapOn: "Nomor HP"
+- inputText: "081234567010"
+- hideKeyboard
+- tapOn: "Simpan penghuni"
+- extendedWaitUntil:
+    visible: "Gede Arta.*"
+    timeout: 10000
+- extendedWaitUntil:
+    notVisible: "Penghuni disimpan."
+    timeout: 10000
+- tapOn: "Catat meteran"
+- tapOn: "Meteran awal.*"
+- inputText: "1200"
+- hideKeyboard
+- tapOn: "Meteran akhir.*"
+- inputText: "1150"
+- hideKeyboard
+- tapOn: "Simpan dan buat tagihan"
+- assertVisible: ".*tidak boleh lebih kecil.*"
+- takeScreenshot: catat-meteran-ditolak
+- tapOn: "Meteran akhir.*"
+- eraseText: 8
+- inputText: "1320"
+- hideKeyboard
+- assertNotVisible: ".*tidak boleh lebih kecil.*"
+- assertVisible: ".*Rp180.000.*"
+- assertVisible: ".*Rp1.180.000.*"
+- takeScreenshot: catat-meteran
+- tapOn: "Simpan dan buat tagihan"
+- extendedWaitUntil:
+    visible: "Riwayat meteran"
+    timeout: 10000
+- extendedWaitUntil:
+    notVisible: "Meteran .* disimpan."
+    timeout: 10000
+- back
+- tapOn: "Tagihan\nTab 4 dari 4"
+- assertVisible: "A1.*Gede Arta.*Rp1.180.000.*"
+- takeScreenshot: catat-meteran-tagihan
