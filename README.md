@@ -25,7 +25,7 @@
 |---|---|
 | 👤 **Nama** | Gde Aryaputra Udayana |
 | 🆔 **NIM** | 2401010052 |
-| 🏫 **Kelas** | SI PAGI2 (Kelas B) |
+| 🏫 **Kelas** | Sistem Informasi PAGI 2 |
 | 📚 **Mata kuliah** | Pemrograman Mobile (UAS) |
 | 📱 **Judul aplikasi** | Manajemen Kos-kosan |
 

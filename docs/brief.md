@@ -1,6 +1,6 @@
 # Brief: Manajemen Kos-kosan
 
-- **Pembuat:** Gde Aryaputra Udayana, 2401010052, SI PAGI2
+- **Pembuat:** Gde Aryaputra Udayana, 2401010052, Sistem Informasi PAGI 2
 - **Pengguna:** pemilik kos yang mengurus sendiri kamar dan tagihannya.
 - **Masalah:** catatan kamar, meteran, dan pembayaran tercecer, sehingga denda dan tunggakan mudah salah hitung.
 - **Platform:** Android. **Login:** tidak ada. **Data:** lokal di perangkat.
