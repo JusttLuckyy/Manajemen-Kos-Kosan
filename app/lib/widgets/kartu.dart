@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../utils/tema.dart';
 import 'gantungan_kunci.dart';
 import 'gerak.dart';
+import 'perpindahan.dart';
 import 'uang_bergerak.dart';
 
 /// Kartu putih bersudut bulat. Jika berisi beberapa baris, antarbaris diberi
@@ -63,6 +64,7 @@ class Baris extends StatelessWidget {
     this.keteranganBahaya = false,
     this.belakang,
     this.saatDitekan,
+    this.alamatDetail,
   });
 
   final Widget? depan;
@@ -74,9 +76,15 @@ class Baris extends StatelessWidget {
   final Widget? belakang;
   final VoidCallback? saatDitekan;
 
+  /// Layar detail yang dibuka dengan barisnya membesar. Dipakai sebagai ganti
+  /// [saatDitekan].
+  final String? alamatDetail;
+
   @override
   Widget build(BuildContext context) => InkWell(
-    onTap: saatDitekan,
+    onTap: alamatDetail == null
+        ? saatDitekan
+        : () => bukaDetail(context, alamatDetail!),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
@@ -103,7 +111,7 @@ class Baris extends StatelessWidget {
           ),
           if (belakang != null)
             belakang!
-          else if (saatDitekan != null)
+          else if (saatDitekan != null || alamatDetail != null)
             const Icon(Icons.chevron_right),
         ],
       ),
@@ -182,15 +190,14 @@ class BarisRincian extends StatelessWidget {
   }
 }
 
-/// Kartu satu kamar di papan kunci.
-class KartuKunci extends StatelessWidget {
+/// Isi satu kartu kamar di [PapanKunci].
+class KartuKunci {
   const KartuKunci({
-    super.key,
     required this.nomor,
     required this.judul,
     required this.keterangan,
     required this.kosong,
-    required this.saatDitekan,
+    required this.alamat,
     this.tandaKunci,
   });
 
@@ -198,84 +205,140 @@ class KartuKunci extends StatelessWidget {
   final String judul;
   final String keterangan;
   final bool kosong;
-  final VoidCallback saatDitekan;
+
+  /// Layar detail yang dibuka saat kartunya ditekan.
+  final String alamat;
 
   /// Lihat [KunciTerbang.tanda].
   final String? tandaKunci;
+}
+
+class _GambarKartu extends StatelessWidget {
+  const _GambarKartu(this.kartu, {required this.daftar});
+
+  final KartuKunci kartu;
+  final bool daftar;
 
   @override
   Widget build(BuildContext context) => Material(
-    color: kosong ? context.warna.latarKosong : context.skema.surface,
+    color: kartu.kosong ? context.warna.latarKosong : context.skema.surface,
     clipBehavior: Clip.antiAlias,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(16),
-      side: kosong
+      side: kartu.kosong
           ? BorderSide.none
           : BorderSide(color: context.skema.outlineVariant),
     ),
     child: InkWell(
-      onTap: saatDitekan,
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            KunciTerbang(
-              tanda: tandaKunci,
-              kunci: GantunganKunci(nomor, kosong: kosong),
+      onTap: () => bukaDetail(context, kartu.alamat),
+      child: Stack(
+        children: [
+          Positioned(
+            left: 14,
+            top: 14,
+            child: KunciTerbang(
+              tanda: kartu.tandaKunci,
+              kunci: GantunganKunci(kartu.nomor, kosong: kartu.kosong),
             ),
-            const SizedBox(height: 10),
-            Text(
-              judul,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
-            Text(
-              keterangan,
-              style: context.teks.bodySmall!.copyWith(
-                color: kosong ? context.warna.teksKosong : null,
+          ),
+          // Di papan tulisannya di bawah kunci, di daftar di sampingnya. Geser
+          // ke samping dan ke atas bergantian supaya tidak menimpa kuncinya.
+          AnimatedPositioned(
+            duration: PapanKunci.lama,
+            curve: daftar ? const Interval(0.35, 1) : const Interval(0, 0.65),
+            left: 14,
+            right: 14,
+            top: daftar ? 14 : 64,
+            child: AnimatedPadding(
+              duration: PapanKunci.lama,
+              curve: daftar ? const Interval(0, 0.35) : const Interval(0.65, 1),
+              padding: EdgeInsets.only(left: daftar ? 78 : 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 2,
+                children: [
+                  Text(
+                    kartu.judul,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      height: PapanKunci._tinggiBaris,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(
+                    kartu.keterangan,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.teks.bodySmall!.copyWith(
+                      height: PapanKunci._tinggiBaris,
+                      color: kartu.kosong ? context.warna.teksKosong : null,
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     ),
   );
 }
 
-/// Menyusun [KartuKunci] dua kolom. Saat daftarnya disaring, kartu yang tersisa
-/// bergeser ke tempat barunya.
+/// Menyusun [KartuKunci] dua kolom, atau satu kolom jika [daftar]. Kartu
+/// bergeser ke tempat barunya saat susunannya berubah atau daftarnya disaring.
 class PapanKunci extends StatelessWidget {
-  const PapanKunci({super.key, required this.kartu});
+  const PapanKunci({super.key, required this.kartu, this.daftar = false});
+
+  static const lama = Duration(milliseconds: 380);
+  static const lengkung = Curves.easeInOutCubic;
+  static const _tinggiBaris = 1.35;
+  static const _jarak = 12.0;
 
   final List<KartuKunci> kartu;
+  final bool daftar;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (_, batas) => Wrap(
-      children: [
-        for (final (i, k) in kartu.indexed)
-          Bergeser(
-            key: ValueKey(k.nomor),
-            kolom: i % 2,
-            baris: i ~/ 2,
-            // Jarak antarkartu ikut dihitung sebagai ukuran kartu.
-            child: AnimatedPadding(
-              duration: Bergeser.lama,
-              curve: Bergeser.lengkung,
-              padding: EdgeInsets.only(
-                left: i.isEven ? 0 : 6,
-                right: i.isEven ? 6 : 0,
-                bottom: 12,
-              ),
-              child: SizedBox(
-                width: batas.maxWidth / 2 - 6,
-                child: Muncul(urutan: i, child: k),
-              ),
-            ),
+  Widget build(BuildContext context) {
+    // Tinggi kartu mengikuti ukuran huruf yang dipilih di pengaturan HP.
+    final huruf = MediaQuery.textScalerOf(context);
+    final tulisan =
+        (huruf.scale(context.teks.bodyMedium!.fontSize!) +
+                huruf.scale(context.teks.bodySmall!.fontSize!)) *
+            _tinggiBaris +
+        2;
+    final tinggi = (daftar ? 28 : 78) + tulisan.ceilToDouble();
+    final kolom = daftar ? 1 : 2;
+    final baris = (kartu.length / kolom).ceil();
+
+    return LayoutBuilder(
+      builder: (context, batas) {
+        final lebar = (batas.maxWidth - _jarak * (kolom - 1)) / kolom;
+        return AnimatedContainer(
+          duration: lama,
+          curve: lengkung,
+          height: baris * (tinggi + _jarak) - _jarak,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              for (final (i, k) in kartu.indexed)
+                AnimatedPositioned(
+                  key: ValueKey(k.nomor),
+                  duration: lama,
+                  curve: lengkung,
+                  left: i % kolom * (lebar + _jarak),
+                  top: i ~/ kolom * (tinggi + _jarak),
+                  width: lebar,
+                  height: tinggi,
+                  child: Muncul(
+                    urutan: i,
+                    child: _GambarKartu(k, daftar: daftar),
+                  ),
+                ),
+            ],
           ),
-      ],
-    ),
-  );
+        );
+      },
+    );
+  }
 }

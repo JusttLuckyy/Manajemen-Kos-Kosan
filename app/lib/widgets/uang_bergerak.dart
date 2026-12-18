@@ -16,8 +16,12 @@ class UangBergerak extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<int>(
     tween: IntTween(begin: dari ?? nilai, end: nilai),
-    duration: const Duration(milliseconds: 800),
-    curve: Curves.easeOutCubic,
+    // Hitungan dari nilai awal menunggu sebentar, karena angkanya masih
+    // tertutup layar atau kalender yang sedang menutup.
+    duration: Duration(milliseconds: dari == null ? 700 : 1000),
+    curve: dari == null
+        ? Curves.easeOutCubic
+        : const Interval(0.3, 1, curve: Curves.easeOutCubic),
     builder: (_, sementara, _) => Text(
       rupiah(sementara),
       semanticsLabel: rupiah(nilai),

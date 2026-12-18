@@ -11,7 +11,7 @@
 ![Riverpod](https://img.shields.io/badge/State-Riverpod-008DFF)
 ![SQLite](https://img.shields.io/badge/Database-SQLite-0A2A52?logo=sqlite&logoColor=white)
 ![Android](https://img.shields.io/badge/Android-7.0+-FFC42E?logo=android&logoColor=black)
-![Unit test](https://img.shields.io/badge/unit_test-39_lolos-2E9E5B)
+![Unit test](https://img.shields.io/badge/unit_test-45_lolos-2E9E5B)
 
 [📸 Screenshot](#-screenshot) • [✨ Fitur](#-fitur) • [📏 Aturan](#-aturan-kos) • [🚀 Jalankan](#-cara-menjalankan) • [🧪 Tes](#-tes) • [📂 Struktur](#-struktur-kode)
 
@@ -52,10 +52,11 @@
 - ⚡ **Meteran listrik**: dicatat tiap bulan untuk setiap kamar
 - 🧾 **Tagihan otomatis**: sewa + listrik, dibuat saat meteran disimpan
 - 💰 **Pembayaran**: denda dihitung dari tanggal bayar
-- 🔔 **Beranda**: daftar penghuni yang belum bayar dan daftar kamar kosong
+- 🔔 **Beranda**: penghuni yang belum bayar, kamar kosong, dan bar uang yang sudah masuk bulan ini
 - 💬 **Bonus**: kirim tagihan ke WhatsApp
 - 🌙 **Mode gelap**: mengikuti pengaturan HP
-- 🎬 **Animasi**: digit meteran berputar, kunci terbang ke detail kamar, kolom bergoyang saat isian ditolak
+- 🗂 **Dua tampilan kamar**: papan dua kolom atau daftar satu kolom
+- 🎬 **Animasi**: splash menyusut menjadi Beranda, tab bergeser, kartu membesar jadi detail, digit meteran berputar
 
 ### 🔄 Alur pemakaian
 
@@ -143,6 +144,7 @@ flutter test
 | 💾 Penyimpanan ke SQLite | [`kos_repository_test.dart`](app/test/kos_repository_test.dart) |
 | 📱 Tampilan kosong, memuat, dan error | [`tampilan_test.dart`](app/test/tampilan_test.dart) |
 | 🎬 Animasi berhenti di nilai yang benar | [`gerak_test.dart`](app/test/gerak_test.dart) |
+| 🧭 Perpindahan antarlayar | [`perpindahan_test.dart`](app/test/perpindahan_test.dart) |
 | 🤖 Alur lengkap di emulator (Maestro) | [`.maestro/flows`](.maestro/flows) |
 
 ## 📂 Struktur kode

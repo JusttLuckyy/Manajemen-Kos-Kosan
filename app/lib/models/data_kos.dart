@@ -64,6 +64,14 @@ class DataKos {
   int totalBelumBayar(DateTime hariIni) =>
       belumBayar.fold(0, (jumlah, t) => jumlah + t.totalPada(hariIni));
 
+  /// Bagian uang yang sudah masuk bulan ini dibanding semua yang harus masuk,
+  /// dari 0 sampai 1.
+  double bagianMasuk(DateTime hariIni) {
+    final masuk = uangMasuk(Periode.dari(hariIni));
+    final semua = masuk + totalBelumBayar(hariIni);
+    return semua == 0 ? 0 : masuk / semua;
+  }
+
   /// Uang yang benar-benar diterima selama [periode], dilihat dari tanggal bayar.
   int uangMasuk(Periode periode) => tagihan
       .where((t) => t.lunas && Periode.dari(t.tanggalBayar!) == periode)

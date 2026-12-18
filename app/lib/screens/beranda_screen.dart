@@ -12,6 +12,7 @@ import '../widgets/baris_tagihan.dart';
 import '../widgets/gantungan_kunci.dart';
 import '../widgets/kartu.dart';
 import '../widgets/layar.dart';
+import '../widgets/pemasukan.dart';
 import '../widgets/tampilan_data.dart';
 import '../widgets/uang_bergerak.dart';
 
@@ -60,6 +61,11 @@ class BerandaScreen extends ConsumerWidget {
     final bulanIni = Periode.dari(hariIni);
     final belumBayar = data.belumBayar;
     final jumlahOrang = belumBayar.map((t) => t.penghuniId).toSet().length;
+    final jumlahTelat = belumBayar
+        .where((t) => t.hariTerlambat(hariIni) > 0)
+        .map((t) => t.penghuniId)
+        .toSet()
+        .length;
     final kosong = data.kamarKosong;
     final belumDicatat = data.belumDicatat(bulanIni);
     final gayaKecil = TextStyle(
@@ -70,6 +76,8 @@ class BerandaScreen extends ConsumerWidget {
 
     return Layar(
       judul: _judul,
+      menumpang: true,
+      ringkasan: Text(rupiah(data.totalBelumBayar(hariIni))),
       kepala: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 2,
@@ -82,14 +90,22 @@ class BerandaScreen extends ConsumerWidget {
               gaya: context.teks.displaySmall!.copyWith(color: Colors.white),
             ),
           ),
-          Text(
-            '$jumlahOrang penghuni. Sudah masuk bulan ini '
-            '${rupiah(data.uangMasuk(bulanIni))}.',
-            style: gayaKecil,
-          ),
+          Text('$jumlahOrang penghuni belum bayar.', style: gayaKecil),
         ],
       ),
       isi: [
+        KartuPemasukan(
+          masuk: data.uangMasuk(bulanIni),
+          belum: data.totalBelumBayar(hariIni),
+          bagian: data.bagianMasuk(hariIni),
+        ),
+        const SizedBox(height: 12),
+        BarisAngka({
+          'Kamar terisi': data.kamarTerisi.length,
+          'Kamar kosong': kosong.length,
+          'Telat bayar': jumlahTelat,
+        }),
+        const SizedBox(height: 22),
         if (belumBayar.isEmpty)
           const Text('Semua tagihan sudah lunas.')
         else ...[
@@ -119,14 +135,12 @@ class BerandaScreen extends ConsumerWidget {
                   keterangan: 'per bulan',
                   kosong: true,
                   tandaKunci: 'beranda-${k.id}',
-                  saatDitekan: () =>
-                      context.push('/kamar/${k.id}?kunci=beranda-${k.id}'),
+                  alamat: '/kamar/${k.id}?kunci=beranda-${k.id}',
                 ),
             ],
           ),
         if (belumDicatat.isNotEmpty) ...[
-          // Papan kunci sudah menyisakan jarak di bawahnya.
-          JudulBagian('Meteran belum dicatat', atas: kosong.isEmpty ? 22 : 10),
+          const JudulBagian('Meteran belum dicatat'),
           Kartu(
             anak: [
               for (final k in belumDicatat)

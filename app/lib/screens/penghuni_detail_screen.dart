@@ -91,7 +91,7 @@ class PenghuniDetailScreen extends ConsumerWidget {
                 depan: GantunganKunci(kamar.nomor),
                 judul: 'Kamar ${kamar.nomor}',
                 keterangan: 'Masuk ${tanggalPanjang(p.tanggalMasuk)}',
-                saatDitekan: () => context.push('/kamar/${kamar.id}'),
+                alamatDetail: '/kamar/${kamar.id}',
               ),
           ],
         ),

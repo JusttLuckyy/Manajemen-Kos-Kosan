@@ -12,7 +12,7 @@
 | GitHub | https://github.com/JusttLuckyy/Manajemen-Kos-Kosan |
 | Video demo | Belum |
 
-`flutter analyze` bersih dan 39 unit test lolos.
+`flutter analyze` bersih dan 45 unit test lolos.
 
 ## Tes di emulator (Android 16)
 | Alur | Hasil |

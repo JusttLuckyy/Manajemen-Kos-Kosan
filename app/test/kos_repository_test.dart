@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:manajemen_kos/models/data_kos.dart';
 import 'package:manajemen_kos/models/kamar.dart';
 import 'package:manajemen_kos/models/meteran.dart';
 import 'package:manajemen_kos/models/penghuni.dart';
@@ -181,6 +182,9 @@ void main() {
     expect(data.belumBayar.map((t) => t.nomorKamar), ['A1', 'B1']);
     expect(data.totalBelumBayar(hariIni), 2817500);
     expect(data.uangMasuk(desember), 1142500);
+    // 1.142.500 dari 3.960.000 yang harus masuk.
+    expect(data.bagianMasuk(hariIni), closeTo(0.2885, 0.0001));
+    expect(const DataKos().bagianMasuk(hariIni), 0);
     expect(data.belumDicatat(desember).single.nomor, 'B3');
   });
 

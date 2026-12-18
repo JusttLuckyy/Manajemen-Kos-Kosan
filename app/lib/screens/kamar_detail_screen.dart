@@ -118,7 +118,7 @@ class KamarDetailScreen extends ConsumerWidget {
                 depan: const Icon(Icons.person_outline),
                 judul: penghuni.nama,
                 keterangan: 'Masuk ${tanggalPanjang(penghuni.tanggalMasuk)}',
-                saatDitekan: () => context.push('/penghuni/${penghuni.id}'),
+                alamatDetail: '/penghuni/${penghuni.id}',
               ),
           ],
         ),

@@ -1,4 +1,3 @@
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/tagihan.dart';
@@ -53,7 +52,7 @@ class BarisTagihan extends StatelessWidget {
           LabelStatus(lunas: t.lunas),
         ],
       ),
-      saatDitekan: () => context.push('/tagihan/${t.id}'),
+      alamatDetail: '/tagihan/${t.id}',
     );
   }
 }

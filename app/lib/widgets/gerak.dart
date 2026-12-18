@@ -54,20 +54,11 @@ class _MunculState extends State<Muncul> with SingleTickerProviderStateMixin {
 }
 
 /// Bergeser dari tempat lama ke tempat baru saat susunan daftar berubah.
-/// Semua widget dalam satu susunan harus berukuran sama, karena jaraknya
-/// dihitung dalam kelipatan ukuran widget.
+/// Semua baris harus setinggi sama, karena jaraknya dihitung dalam kelipatan
+/// tinggi baris.
 class Bergeser extends StatefulWidget {
-  const Bergeser({
-    super.key,
-    this.kolom = 0,
-    required this.baris,
-    required this.child,
-  });
+  const Bergeser({super.key, required this.baris, required this.child});
 
-  static const lama = Duration(milliseconds: 350);
-  static const lengkung = Curves.easeInOutCubic;
-
-  final int kolom;
   final int baris;
   final Widget child;
 
@@ -79,24 +70,21 @@ class _BergeserState extends State<Bergeser>
     with SingleTickerProviderStateMixin {
   late final _waktu = AnimationController(
     vsync: this,
-    duration: Bergeser.lama,
+    duration: const Duration(milliseconds: 350),
     value: 1,
   );
 
   /// Jarak dari tempat baru ke titik mulai gerakan.
-  var _asal = Offset.zero;
+  var _asal = 0.0;
 
-  Offset get _jarak => _asal * (1 - Bergeser.lengkung.transform(_waktu.value));
+  double get _jarak =>
+      _asal * (1 - Curves.easeInOutCubic.transform(_waktu.value));
 
   @override
   void didUpdateWidget(Bergeser lama) {
     super.didUpdateWidget(lama);
-    final pindah = Offset(
-      (lama.kolom - widget.kolom).toDouble(),
-      (lama.baris - widget.baris).toDouble(),
-    );
-    if (pindah == Offset.zero) return;
-    _asal = _jarak + pindah;
+    if (lama.baris == widget.baris) return;
+    _asal = _jarak + lama.baris - widget.baris;
     _waktu.forward(from: 0);
   }
 
@@ -110,7 +98,7 @@ class _BergeserState extends State<Bergeser>
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: _waktu,
     builder: (_, child) =>
-        FractionalTranslation(translation: _jarak, child: child),
+        FractionalTranslation(translation: Offset(0, _jarak), child: child),
     child: widget.child,
   );
 }

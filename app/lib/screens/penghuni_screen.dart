@@ -79,7 +79,7 @@ class PenghuniScreen extends ConsumerWidget {
           : kamar == null
           ? null
           : LabelStatus(lunas: adaBulanIni ? true : null),
-      saatDitekan: () => context.push('/penghuni/${p.id}'),
+      alamatDetail: '/penghuni/${p.id}',
     );
   }
 }

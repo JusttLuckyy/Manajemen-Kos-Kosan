@@ -14,6 +14,7 @@ import 'screens/splash_screen.dart';
 import 'screens/tagihan_detail_screen.dart';
 import 'screens/tagihan_screen.dart';
 import 'utils/tema.dart';
+import 'widgets/perpindahan.dart';
 
 class AplikasiKos extends StatefulWidget {
   const AplikasiKos({super.key});
@@ -49,8 +50,11 @@ class _AplikasiKosState extends State<AplikasiKos> {
 GoRouter buatRouter() => GoRouter(
   routes: [
     GoRoute(path: '/', builder: (_, _) => const SplashScreen()),
-    StatefulShellRoute.indexedStack(
-      builder: (_, _, tab) => KerangkaScreen(tab: tab),
+    StatefulShellRoute(
+      pageBuilder: (_, s, tab) =>
+          halamanDariSplash(s, KerangkaScreen(tab: tab)),
+      navigatorContainerBuilder: (_, tab, children) =>
+          GeserTab(aktif: tab.currentIndex, children: children),
       branches: [
         _tab('/beranda', const BerandaScreen()),
         _tab('/kamar', const KamarScreen()),
@@ -58,45 +62,39 @@ GoRouter buatRouter() => GoRouter(
         _tab('/tagihan', const TagihanScreen()),
       ],
     ),
-    GoRoute(path: '/kamar/tambah', builder: (_, _) => const KamarFormScreen()),
-    GoRoute(
-      path: '/kamar/:id',
-      builder: (_, s) => KamarDetailScreen(
+    _form('/kamar/tambah', (_) => const KamarFormScreen()),
+    _detail(
+      '/kamar/:id',
+      (s) => KamarDetailScreen(
         id: _id(s),
         tandaKunci: s.uri.queryParameters['kunci'],
       ),
     ),
-    GoRoute(
-      path: '/kamar/:id/ubah',
-      builder: (_, s) => KamarFormScreen(id: _id(s)),
-    ),
-    GoRoute(
-      path: '/kamar/:id/meteran',
-      builder: (_, s) => MeteranFormScreen(
+    _form('/kamar/:id/ubah', (s) => KamarFormScreen(id: _id(s))),
+    _form(
+      '/kamar/:id/meteran',
+      (s) => MeteranFormScreen(
         kamarId: _id(s),
         ubahTerakhir: s.uri.queryParameters.containsKey('ubah'),
       ),
     ),
-    GoRoute(
-      path: '/penghuni/tambah',
-      builder: (_, s) => PenghuniFormScreen(
+    _form(
+      '/penghuni/tambah',
+      (s) => PenghuniFormScreen(
         kamarId: int.tryParse(s.uri.queryParameters['kamar'] ?? ''),
       ),
     ),
-    GoRoute(
-      path: '/penghuni/:id',
-      builder: (_, s) => PenghuniDetailScreen(id: _id(s)),
-    ),
-    GoRoute(
-      path: '/penghuni/:id/ubah',
-      builder: (_, s) => PenghuniFormScreen(id: _id(s)),
-    ),
-    GoRoute(
-      path: '/tagihan/:id',
-      builder: (_, s) => TagihanDetailScreen(id: _id(s)),
-    ),
+    _detail('/penghuni/:id', (s) => PenghuniDetailScreen(id: _id(s))),
+    _form('/penghuni/:id/ubah', (s) => PenghuniFormScreen(id: _id(s))),
+    _detail('/tagihan/:id', (s) => TagihanDetailScreen(id: _id(s))),
   ],
 );
+
+GoRoute _detail(String path, Widget Function(GoRouterState s) layar) =>
+    GoRoute(path: path, pageBuilder: (_, s) => halamanMembesar(s, layar(s)));
+
+GoRoute _form(String path, Widget Function(GoRouterState s) layar) =>
+    GoRoute(path: path, pageBuilder: (_, s) => halamanNaik(s, layar(s)));
 
 int _id(GoRouterState s) => int.parse(s.pathParameters['id']!);
 

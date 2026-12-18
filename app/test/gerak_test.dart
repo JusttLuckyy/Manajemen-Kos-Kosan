@@ -60,13 +60,13 @@ void main() {
               judul: 'Kosong',
               keterangan: '',
               kosong: true,
-              saatDitekan: () {},
+              alamat: '/',
             ),
         ],
       ),
     );
     Offset tempat(String nomor) =>
-        tester.getTopLeft(find.widgetWithText(KartuKunci, nomor));
+        tester.getTopLeft(find.widgetWithText(GantunganKunci, nomor));
 
     await tampilkan(tester, papan(['A1', 'A2', 'A3', 'B1']));
     await tester.pumpAndSettle();

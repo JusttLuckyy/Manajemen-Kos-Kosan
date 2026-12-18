@@ -20,6 +20,9 @@ class KamarScreen extends StatefulWidget {
 class _KamarScreenState extends State<KamarScreen> {
   var _saring = _Saring.semua;
 
+  /// True menampilkan daftar satu kolom, false papan dua kolom.
+  var _daftar = false;
+
   @override
   Widget build(BuildContext context) =>
       TampilanData(judul: 'Kamar', builder: _isi);
@@ -32,6 +35,20 @@ class _KamarScreenState extends State<KamarScreen> {
     };
     return Layar(
       judul: 'Kamar',
+      aksi: [
+        if (data.kamar.isNotEmpty)
+          IconButton(
+            tooltip: _daftar ? 'Tampilkan papan' : 'Tampilkan daftar',
+            onPressed: () => setState(() => _daftar = !_daftar),
+            icon: AnimatedSwitcher(
+              duration: PapanKunci.lama,
+              child: Icon(
+                _daftar ? Icons.grid_view_outlined : Icons.view_list_outlined,
+                key: ValueKey(_daftar),
+              ),
+            ),
+          ),
+      ],
       tombolMelayang: FloatingActionButton.extended(
         onPressed: () => context.push('/kamar/tambah'),
         icon: const Icon(Icons.add),
@@ -65,6 +82,7 @@ class _KamarScreenState extends State<KamarScreen> {
             )
           else
             PapanKunci(
+              daftar: _daftar,
               kartu: [
                 for (final k in kamar)
                   KartuKunci(
@@ -73,8 +91,7 @@ class _KamarScreenState extends State<KamarScreen> {
                     keterangan: '${rupiah(k.hargaSewa)} per bulan',
                     kosong: !data.terisi(k),
                     tandaKunci: 'kamar-${k.id}',
-                    saatDitekan: () =>
-                        context.push('/kamar/${k.id}?kunci=kamar-${k.id}'),
+                    alamat: '/kamar/${k.id}?kunci=kamar-${k.id}',
                   ),
               ],
             ),

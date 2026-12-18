@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,13 +8,14 @@ import 'gerak.dart';
 
 /// Kerangka semua layar: kepala biru melengkung, isi yang bisa digulir, dan
 /// tombol utama di bawah. Isinya muncul bergantian saat layar dibuka.
-class Layar extends StatelessWidget {
+class Layar extends StatefulWidget {
   const Layar({
     super.key,
     required this.judul,
     required this.isi,
     this.aksi = const [],
     this.kepala,
+    this.ringkasan,
     this.menumpang = false,
     this.bawah = const [],
     this.tombolMelayang,
@@ -25,12 +28,29 @@ class Layar extends StatelessWidget {
   /// Isi tambahan di dalam kepala biru, misalnya total tagihan.
   final Widget? kepala;
 
+  /// Versi kecil dari [kepala]. Muncul di samping judul setelah kepalanya
+  /// tergulir ke atas.
+  final Widget? ringkasan;
+
   /// Jika true, kartu pertama menumpang di atas tepi bawah kepala.
   final bool menumpang;
   final List<Widget> bawah;
   final Widget? tombolMelayang;
 
+  @override
+  State<Layar> createState() => _LayarState();
+}
+
+class _LayarState extends State<Layar> {
   static const double _tumpang = 34;
+
+  final _gulir = ScrollController();
+
+  @override
+  void dispose() {
+    _gulir.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -38,8 +58,8 @@ class Layar extends StatelessWidget {
     final ikonGelap = warna.teksKecilKepala.computeLuminance() < 0.5;
 
     return Scaffold(
-      floatingActionButton: tombolMelayang,
-      bottomNavigationBar: bawah.isEmpty
+      floatingActionButton: widget.tombolMelayang,
+      bottomNavigationBar: widget.bawah.isEmpty
           ? null
           : SafeArea(
               minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),
@@ -47,25 +67,45 @@ class Layar extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 10,
-                children: bawah,
+                children: widget.bawah,
               ),
             ),
       body: CustomScrollView(
+        controller: _gulir,
         slivers: [
-          SliverAppBar(
-            pinned: true,
-            title: Text(judul),
-            actions: aksi,
-            titleTextStyle: context.teks.titleLarge!.copyWith(
-              color: Colors.white,
-            ),
-            backgroundColor: warna.kepala,
-            foregroundColor: Colors.white,
-            surfaceTintColor: Colors.transparent,
-            scrolledUnderElevation: 0,
-            systemOverlayStyle: ikonGelap
-                ? SystemUiOverlayStyle.dark
-                : SystemUiOverlayStyle.light,
+          AnimatedBuilder(
+            animation: _gulir,
+            builder: (context, _) {
+              final jarak = _gulir.hasClients ? max(0.0, _gulir.offset) : 0.0;
+              return SliverAppBar(
+                pinned: true,
+                title: Text(widget.judul),
+                actions: [
+                  if (widget.ringkasan case final ringkasan?)
+                    _Ringkasan(
+                      terlihat: ((jarak - 36) / 36).clamp(0, 1),
+                      child: ringkasan,
+                    ),
+                  ...widget.aksi,
+                ],
+                titleTextStyle: context.teks.titleLarge!.copyWith(
+                  color: Colors.white,
+                ),
+                // Sudutnya membulat sambil kepala menyusut ke balik judul.
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.vertical(
+                    bottom: Radius.circular(min(jarak, 20)),
+                  ),
+                ),
+                backgroundColor: warna.kepala,
+                foregroundColor: Colors.white,
+                surfaceTintColor: Colors.transparent,
+                scrolledUnderElevation: 0,
+                systemOverlayStyle: ikonGelap
+                    ? SystemUiOverlayStyle.dark
+                    : SystemUiOverlayStyle.light,
+              );
+            },
           ),
           SliverToBoxAdapter(
             child: Column(
@@ -73,19 +113,19 @@ class Layar extends StatelessWidget {
               children: [
                 _bagianKepala(context),
                 Transform.translate(
-                  offset: Offset(0, menumpang ? -_tumpang : 0),
+                  offset: Offset(0, widget.menumpang ? -_tumpang : 0),
                   child: Padding(
                     padding: EdgeInsets.fromLTRB(
                       16,
-                      menumpang ? 0 : 20,
+                      widget.menumpang ? 0 : 20,
                       16,
-                      tombolMelayang == null ? 24 : 96,
+                      widget.tombolMelayang == null ? 24 : 96,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        for (final (i, widget) in isi.indexed)
-                          Muncul(urutan: i, child: widget),
+                        for (final (i, bagian) in widget.isi.indexed)
+                          Muncul(urutan: i, child: bagian),
                       ],
                     ),
                   ),
@@ -105,13 +145,40 @@ class Layar extends StatelessWidget {
     ),
     padding: EdgeInsets.fromLTRB(
       16,
-      kepala == null ? 0 : 8,
+      widget.kepala == null ? 0 : 8,
       16,
-      (kepala == null ? 20 : 22) + (menumpang ? _tumpang : 0),
+      (widget.kepala == null ? 20 : 22) + (widget.menumpang ? _tumpang : 0),
     ),
     child: DefaultTextStyle.merge(
       style: const TextStyle(color: Colors.white),
-      child: kepala ?? const SizedBox(width: double.infinity),
+      child: widget.kepala ?? const SizedBox(width: double.infinity),
+    ),
+  );
+}
+
+/// Naik masuk ke samping judul mengikuti guliran, [terlihat] dari 0 sampai 1.
+class _Ringkasan extends StatelessWidget {
+  const _Ringkasan({required this.terlihat, required this.child});
+
+  final double terlihat;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Opacity(
+    opacity: terlihat,
+    child: Transform.translate(
+      offset: Offset(0, 16 * (1 - terlihat)),
+      child: Padding(
+        padding: const EdgeInsets.only(right: 16),
+        child: DefaultTextStyle.merge(
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+          ),
+          child: child,
+        ),
+      ),
     ),
   );
 }
